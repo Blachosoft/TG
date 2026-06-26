@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema CRPE - Dashboard</title>
+    <!-- Google Fonts: Nunito (Rounded font) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Palette from CODIGO_DE_COLORES.md */
+            --primary-green: #006633;
+            --secondary-green: #009933;
+            --lime-green: #99CC33;
+            --leaf-green: #4BAD2F;
+            
+            --gray-dark: #666666;
+            --gray-light: #CCCCCC;
+            --white: #FFFFFF;
+            
+            --complementary-yellow: #FBBC43;
+            --complementary-cyan: #009FE3;
+            --complementary-blue: #003854;
+            --complementary-brick: #BA4818;
+
+            /* UI Variables */
+            --bg-color: #FFFFFF; /* White background as requested */
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --sidebar-width: 260px;
+            --font-family: 'Nunito', sans-serif;
+            --radius: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--gray-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-green);
+            height: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            border-top-right-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: var(--card-shadow);
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 3rem;
+            color: var(--white);
+        }
+
+        .logo i {
+            font-size: 32px;
+        }
+
+        .logo h2 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            list-style: none;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link i {
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--white);
+            color: var(--primary-green);
+        }
+
+        .nav-link.active i {
+            color: var(--primary-green);
+        }
+        
+        /* Logout at bottom */
+        .logout-link {
+            margin-top: auto;
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+        .logout-link:hover {
+            background-color: rgba(186, 72, 24, 0.2); 
+            color: #fff !important;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header-title h1 {
+            color: var(--primary-green);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            font-size: 14px;
+            color: var(--gray-dark);
+            opacity: 0.8;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-bar {
+            background: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            margin-left: 10px;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--white);
+            padding: 6px 16px 6px 6px;
+            border-radius: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--leaf-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Sections */
+        .status-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 2.5rem;
+        }
+
+        .status-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        /* Module Grid */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--complementary-blue);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .module-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 240px;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 64, 30, 0.15);
+        }
+
+        .module-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+
+        .module-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary-green);
+        }
+
+        .module-desc {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--gray-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .module-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: auto; /* Push to bottom */
+        }
+        
+        .module-link:hover i {
+            transform: translateX(5px);
+        }
+
+        .module-link i {
+            transition: transform 0.2s;
+            margin-left: 8px;
+        }
+
+        /* Color Themes for Cards based on original image icons + brand palette */
+        
+        /* Diagnósticos (Green) */
+        .card-diagnosticos .module-icon { background: var(--primary-green); }
+        .card-diagnosticos .module-link { color: var(--primary-green); }
+        
+        /* Revisiones (Cyan/Blue in original -> Cyan here) */
+        .card-revisiones .module-icon { background: var(--complementary-cyan); }
+        .card-revisiones .module-link { color: var(--complementary-cyan); }
+
+        /* SPARD (Light Green in original -> Leaf Green here) */
+        .card-spard .module-icon { background: var(--lime-green); }
+        .card-spard .module-link { color: var(--lime-green); } /* Might be hard to read, maybe use darker tint for text */
+        .card-spard .module-link { color: #88b82d; }
+
+        /* Suministros (Orange in original -> Yellow/Ocre or Brick) */
+        .card-suministros .module-icon { background: var(--complementary-brick); } /* Using brick for better contrast than yellow */
+        .card-suministros .module-link { color: var(--complementary-brick); }
+
+
+        /* Stats Widgets Colors */
+        .bg-light-green { background-color: rgba(0, 102, 51, 0.1); color: var(--primary-green); }
+        .bg-light-blue { background-color: rgba(0, 159, 227, 0.1); color: var(--complementary-cyan); }
+        .bg-light-yellow { background-color: rgba(251, 188, 67, 0.15); color: #d49c00; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; height: auto; border-radius: 0; padding: 1rem; flex-direction: row; align-items: center; justify-content: space-between; position: sticky; top:0; }
+            .nav-links { display: none; } /* Simplified mobile menu */
+            .logo { margin-bottom: 0; }
+            .main-content { padding: 1.5rem; }
+            .status-row { grid-template-columns: 1fr; }
+            .header-actions .search-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-bolt"></i>
+            <h2>Sistema CRPE</h2>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="nav-item">
+                <a href="#" class="nav-link active">
+                    <i class="fa-solid fa-layer-group"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-clipboard-check"></i> Diagnósticos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-map-location-dot"></i> Revisiones
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-users-viewfinder"></i> SPARD
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-plug-circle-plus"></i> Suministros
+                </a>
+            </li>
+            <div style="flex-grow: 1;"></div> <!-- Spacer -->
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class="fa-solid fa-gear"></i> Configuración
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <p>Gestión de Transformadores</p>
+                <h1>Hola, Administrador</h1>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #ccc;"></i>
+                    <input type="text" placeholder="Buscar registros, códigos...">
+                </div>
+                <!-- Notifications -->
+                <div style="background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); position: relative;">
+                    <i class="fa-regular fa-bell" style="color: var(--gray-dark);"></i>
+                    <div style="position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; background: var(--complementary-brick); border-radius: 50%;"></div>
+                </div>
+
+                <div class="user-profile">
+                    <div class="avatar">AD</div>
+                    <div style="font-size: 14px; font-weight: 500;">Admin User</div>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 12px; margin-left: auto;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Status Stats -->
+        <section class="status-row">
+            <div class="status-card">
+                <div class="icon-box bg-light-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 24px; color: var(--primary-green);">Activo</h3>
+                    <p style="font-size: 13px; color: var(--gray-dark);">Estado del Sistema</p>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="icon-box bg-light-blue">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 24px; color: var(--complementary-blue);">1,234</h3>
+                    <p style="font-size: 13px; color: var(--gray-dark);">Registros Totales</p>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="icon-box bg-light-yellow">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 24px; color: #d49c00;">98%</h3>
+                    <p style="font-size: 13px; color: var(--gray-dark);">Efectividad Operativa</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module Cards -->
+        <div class="section-title">Módulos Principales</div>
+        <section class="modules-grid">
+            
+            <!-- Diagnósticos -->
+            <div class="module-card card-diagnosticos">
+                <div class="module-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <h3 class="module-title">Diagnósticos</h3>
+                    <p class="module-desc">Análisis y evaluación de transformadores con apertura automática de frentes de trabajo.</p>
+                </div>
+                <a href="#" class="module-link">
+                    Acceder <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Revisiones -->
+            <div class="module-card card-revisiones">
+                <div class="module-icon">
+                    <i class="fa-solid fa-map"></i>
+                </div>
+                <div>
+                    <h3 class="module-title">Revisiones</h3>
+                    <p class="module-desc">Revisión en campo de trafos y usuarios con detección de fraudes y anomalías.</p>
+                </div>
+                <a href="#" class="module-link">
+                    Acceder <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- SPARD -->
+            <div class="module-card card-spard">
+                <div class="module-icon">
+                    <i class="fa-solid fa-users-rays"></i>
+                </div>
+                <div>
+                    <h3 class="module-title">SPARD</h3>
+                    <p class="module-desc">Asociación y desasociación de usuarios a transformadores de la red.</p>
+                </div>
+                <a href="#" class="module-link">
+                    Acceder <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Nuevos Suministros -->
+            <div class="module-card card-suministros">
+                <div class="module-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h3 class="module-title">Nuevos Suministros</h3>
+                    <p class="module-desc">Gestión de suministros no registrados con seguimiento de legalización.</p>
+                </div>
+                <a href="#" class="module-link">
+                    Acceder <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

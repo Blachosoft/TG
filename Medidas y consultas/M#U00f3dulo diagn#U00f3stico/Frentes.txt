@@ -1,0 +1,131 @@
+Cómo determitar los frentes por trafo y además las observaciones por cada frente?:
+
+Para determinar cada frente se toman en cuenta ciertas columnas de la consulta reportes_revisor.sql, la columnas son DESC_NOTIFICACION,DESC_LISTA_ID,DESC_ITEM_ID.
+
+A continuación verá una tabla de como en power BI se determinaban estos frentes:
+
+ID_CONDICION,Frente,DESC_NOTIFICACION,DESC_LISTA_ID,DESC_ITEM_ID
+ASO_01,👤 Asocia SPARD Usuarios,Asociar,Nodo,Asocio
+ASO_02,👤 Asocia SPARD Usuarios,Asociar,kWh/mes,Asocio
+ASO_03,👤 Asocia SPARD Usuarios,Asociar,Usuario,Asocio
+ASO_04,👤 Asocia SPARD Usuarios,Desasociar,Transformador,Desasocio
+ASO_05,👤 Asocia SPARD Usuarios,Desasociar,kWh/mes,Desasocio
+ASO_06,👤 Asocia SPARD Usuarios,Desasociar,Usuario,Desasocio
+CON_01,🚨 Control,Estado de los elementos,Suspendido con medidor,Irregularidades
+CON_02,🚨 Control,Estado de los elementos,Cortado pero tiene servicio sin medidor,Irregularidades
+COO_01,📢 Coordinación,Usuarios a Normalizar,kWh/mes- Servicios provisionales,Servicios provisionales
+GES_01,🤝 Gestión Social,Estado Circuito,Orden público,Grupo 0 Acceso y transformador
+MAC_01,🛠️ Macromedidor,Estado Circuito,Cárcamos sellados,Grupo 1 Puntos de conexión
+MAC_02,🛠️ Macromedidor,Estado Circuito,Cárcamos vulnerables,Grupo 1 Puntos de conexión
+MAC_03,🛠️ Macromedidor,Estado Circuito,Colillas o conectores descubiertos,Grupo 1 Puntos de conexión
+MAC_04,🛠️ Macromedidor,Estado Circuito,L.D. de caja bornera o cárcamo,Grupo 1 Puntos de conexión
+NSU_01,⚖️ Nuevos Suministros,Usuarios a Normalizar,kWh/mes- Energía legalizada,Energía legalizada
+NSU_02,⚖️ Nuevos Suministros,Usuarios a Normalizar,kWh/mes- Energía No legalizada,Energía no legalizada
+NSU_03,⚖️ Nuevos Suministros,Usuarios a Normalizar,kWh/mes- Energía por legalizar,Energía por Legalizar
+NSU_04,⚖️ Nuevos Suministros,Usuarios a Normalizar,Cantidad,Energía legalizada
+NSU_05,⚖️ Nuevos Suministros,Usuarios a Normalizar,Cantidad,Energía no legalizada
+NSU_06,⚖️ Nuevos Suministros,Usuarios a Normalizar,Cantidad,Energía por Legalizar
+RED_01,🗼Redes,Estado Circuito,Amerita remodelación,Grupo 2 Red de distribución
+RED_02,🗼Redes,Estado Circuito,Empalmes descubiertos,Grupo 2 Red de distribución
+RED_03,🗼Redes,Estado Circuito,L. D. de la trenza,Grupo 2 Red de distribución
+RED_04,🗼Redes,Estado Circuito,L. D. del alumbrado público,Grupo 2 Red de distribución
+RED_05,🗼Redes,Estado Circuito,Red cerca a balcón-terraza o árbol,Grupo 2 Red de distribución
+RED_06,🗼Redes,Estado Circuito,Red encerrada,Grupo 2 Red de distribución
+RED_07,🗼Redes,Estado Circuito,Red subterranea,Grupo 2 Red de distribución
+RED_08,🗼Redes,Estado Circuito,Secundaria en línea abierta,Grupo 2 Red de distribución
+RED_09,🗼Redes,Estado Circuito,Trenza picada,Grupo 2 Red de distribución
+REV_01,🔎 Revisiones,Posibles Irregularidades,kWh a recuperar,Irregularidad
+REV_02,🔎 Revisiones,Posibles Irregularidades,Listado de cierres,Irregularidad
+REV_03,🔎 Revisiones,Posibles Irregularidades,Código Usuario,Irregularidad
+
+Ahora, para saber la observaciones de cada frente y además agruparlas se usa la siguiente medida DAX:
+
+Observaciones frentes txt = 
+VAR FrenteSel =
+    SELECTEDVALUE ( FrentesDiagnosticos[FRENTE] )
+
+VAR TrafoSel =
+    SELECTEDVALUE ( FrentesDiagnosticos[TRAFO] )
+
+VAR CondicionActiva =
+    FILTER (
+        'Condicionales Frentes',
+        'Condicionales Frentes'[Frente] = FrenteSel
+    )
+
+VAR SaltoDeLinea = UNICHAR(10)
+
+-- Filas de Resultados que cumplen esas reglas
+VAR TablaBase =
+    FILTER (
+        CROSSJOIN ( RCP_NOTIF, CondicionActiva ),
+            RCP_NOTIF[TRAFO] = TrafoSel
+                && RCP_NOTIF[DESC_NOTIFICACION] = 'Condicionales Frentes'[DESC_NOTIFICACION]
+                
+                    -- TEMA (opcional)
+                    && (
+                        ISBLANK ( 'Condicionales Frentes'[DESC_ITEM_ID] ) 
+                            || RCP_NOTIF[DESC_ITEM_ID] = 'Condicionales Frentes'[DESC_ITEM_ID]
+                    )
+
+                    -- RESULTADO (opcional)
+                    && (
+                            ISBLANK ( 'Condicionales Frentes'[DESC_LISTA_ID] )
+                                || RCP_NOTIF[DESC_LISTA_ID] = 'Condicionales Frentes'[DESC_LISTA_ID]
+                    )
+    )
+
+-- 🔹 NUEVO: lista de pruebas
+VAR Notificacion =
+    SUMMARIZE ( TablaBase, RCP_NOTIF[DESC_ITEM_ID] )
+
+RETURN
+IF (
+    NOT ISBLANK ( FrenteSel ),
+    CONCATENATEX (
+        Notificacion,
+
+
+        -- TÍTULO DE LA PRUEBA
+        RCP_NOTIF[DESC_ITEM_ID]
+
+            & SaltoDeLinea &  "======================"  & SaltoDeLinea &
+
+            -- TU LÓGICA ORIGINAL, SOLO FILTRADA A ESA PRUEBA
+            VAR SoloResultados =
+                SELECTCOLUMNS (
+                    FILTER (
+                        TablaBase,
+                        RCP_NOTIF[DESC_ITEM_ID] = EARLIER ( RCP_NOTIF[DESC_ITEM_ID] )
+                    ),
+                    "ITEM_ID", RCP_NOTIF[ITEM_ID],
+                    "DESC_LISTA_ID", RCP_NOTIF[DESC_LISTA_ID],
+                    "DESC_ITEM_ID_HIJO", RCP_NOTIF[DESC_ITEM_ID_HIJO],
+                    "LISTA_ID", RCP_NOTIF[LISTA_ID]
+                )
+
+            VAR Bloques =
+                SUMMARIZE ( SoloResultados, [ITEM_ID] )
+
+            RETURN
+                CONCATENATEX (
+                    Bloques,
+                    CONCATENATEX (
+                        FILTER (
+                            SoloResultados,
+                            [ITEM_ID] = EARLIER ( [ITEM_ID] )
+                        ),
+                         [DESC_LISTA_ID] & " -- " & [DESC_ITEM_ID_HIJO],
+                        SaltoDeLinea,
+                        [LISTA_ID], ASC
+                    ),
+                    SaltoDeLinea & "----------------------" & SaltoDeLinea,
+                    [ITEM_ID], ASC
+                ),
+
+        SaltoDeLinea & "======================" & SaltoDeLinea
+    )
+)
+
+
+

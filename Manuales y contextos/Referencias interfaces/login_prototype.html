@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - CRPE TG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#006633',
+                        secondary: '#009933',
+                        lime: '#99CC33',
+                        leaf: '#4BAD2F',
+                        darkGrey: '#666666',
+                        lightGrey: '#CCCCCC',
+                        ochre: '#FBBC43',
+                        cyan: '#009FE3',
+                        darkBlue: '#003854',
+                        brickRed: '#BA4818',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Lightning Bolt Background Pattern */
+        .lightning-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: #f9f9f9; /* Restore light green hint */
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L18 30 L33 30 L27 55 L42 25 L27 25 Z' fill='%2399cc33' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
+            filter: blur(3px);
+            transform: scale(1.02); /* Slight scale to hide blurred edges */
+        }
+
+
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center p-4 relative">
+    
+    <div class="lightning-bg"></div>
+
+    <div class="bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl h-[600px] z-10">
+        
+        <!-- Left Side: Image -->
+        <div class="md:w-1/2 bg-gray-200 relative">
+            <!-- Placeholder for the image provided by the user (Transformer/Pole) -->
+            <img src="Copado.png" 
+                 alt="Infraestructura Eléctrica" 
+                 class="w-full h-full object-cover">
+            
+            <!-- Overlay with brand color (optional, for style) -->
+            <div class="absolute inset-0 bg-primary opacity-20 hover:opacity-10 transition-opacity duration-500"></div>
+
+            <div class="absolute bottom-10 left-10 text-white z-10">
+                <h2 class="text-3xl font-bold mb-2">VISUALIZADOR - TG</h2>
+                <p class="text-lg opacity-90">Gestión de diagnósticos transformadores</p>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
+            
+            <div class="mb-8 text-center">
+                <!-- Logo -->
+                <img src="CENS logo.png" alt="Logo" class="mx-auto mb-4 h-24 object-contain">
+                <!--
+                <h1 class="text-3xl font-bold text-darkBlue mb-2">Bienvenido</h1>
+                <p class="text-darkGrey">Ingresa tus credenciales para acceder</p>-->
+
+
+            </div>
+
+            <form action="#" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-darkGrey mb-1">Usuario</label>
+                    <input type="email" id="email" name="email" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors outline-none"
+                           placeholder="usuario@ejemplo.com">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="password" class="block text-sm font-medium text-darkGrey">Contraseña</label>
+                        <a href="#" class="text-sm text-secondary hover:text-primary font-medium">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <input type="password" id="password" name="password" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors outline-none"
+                           placeholder="••••••••">
+                </div>
+
+                <div class="flex items-center">
+                    <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                    <label for="remember-me" class="ml-2 block text-sm text-darkGrey">Recuérdame</label>
+                </div>
+
+                <button type="submit" 
+                        class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="mt-8 text-center border-t border-gray-100 pt-6">
+                <p class="text-sm text-gray-500">
+                    ¿No tienes una cuenta? 
+                    <a href="#" class="font-medium text-secondary hover:text-primary">Contacta al administrador</a>
+                </p>
+            </div>
+
+            <!-- Footer accent line -->
+            <div class="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-lime to-ochre"></div>
+        </div>
+    </div>
+
+</body>
+</html>

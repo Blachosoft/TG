@@ -1,0 +1,34 @@
+Medida 1.
+AccionesDeCierre = 
+DATATABLE (
+    "Cierre", STRING,
+    {
+        { "NORMAL" },
+        { "ANOMALIA" },
+        { "FRAUDE" }
+    }
+)
+
+
+Medida2. (con error)
+Recuento cierre Ordenes = 
+VAR CierreActual =
+    SELECTEDVALUE ( AccionesDeCierre[Cierre] )
+
+VAR FechaInicio =
+    MIN ( RCP_DIAGNOSTICOS[FECHA_SOLICITUD] )
+
+VAR FechaFin =
+    MAX ( RCP_DIAGNOSTICOS[FECHA_REVISION] )
+
+RETURN
+CALCULATE(
+    COUNTROWS( Ordenes2 ),
+    FILTER(
+        Ordenes2,
+        Ordenes2[TIPO_RESULTADO] = CierreActual &&
+        Ordenes2[TIPO] = 9 &&
+        Ordenes2[FECHA_REVISION] >= FechaInicio &&
+        Ordenes2[FECHA_REVISION] <= FechaFin
+    )
+)
